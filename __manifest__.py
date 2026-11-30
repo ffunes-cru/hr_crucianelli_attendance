@@ -1,0 +1,31 @@
+{
+    "name": "Gestión de Personas Crucianelli: Control de fichadas",
+    "version": "19.0.1.0.0",
+    "category": "Human Resources/Attendances",
+    "summary": "Fichadas del reloj (MSSQL) a Asistencias, y control diario de irregularidades",
+    "author": "Franco Funes",
+    "license": "AGPL-3",
+    "depends": [
+        "hr_attendance",
+        "hr_crucianelli",
+    ],
+    "external_dependencies": {
+        "python": ["pymssql"],
+    },
+    "data": [
+        "security/hr_crucianelli_attendance_security.xml",
+        "security/ir.model.access.csv",
+        "data/hr_attendance_day_reason_data.xml",
+        "data/ir_cron_data.xml",
+        "views/hr_attendance_day_views.xml",
+        "views/hr_attendance_punch_views.xml",
+        "views/hr_attendance_clock_views.xml",
+        "views/hr_attendance_views.xml",
+        "views/hr_employee_views.xml",
+        "views/resource_calendar_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/menus.xml",
+    ],
+    "application": False,
+    "installable": True,
+}

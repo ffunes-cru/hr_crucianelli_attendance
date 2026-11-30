@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Día de control -->
+        <record id="hr_attendance_day_company_rule" model="ir.rule">
+            <field name="name">Control de fichadas: multiempresa</field>
+            <field name="model_id" ref="model_hr_attendance_day"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="hr_attendance_day_officer_rule" model="ir.rule">
+            <field name="name">Control de fichadas: el responsable de asistencias ve a su equipo</field>
+            <field name="model_id" ref="model_hr_attendance_day"/>
+            <field name="groups" eval="[(4, ref('hr_attendance.group_hr_attendance_officer'))]"/>
+            <field name="domain_force">[('employee_id.attendance_manager_id', '=', user.id)]</field>
+        </record>
+        <record id="hr_attendance_day_sector_rule" model="ir.rule">
+            <field name="name">Control de fichadas: sólo los sectores autorizados</field>
+            <field name="model_id" ref="model_hr_attendance_day"/>
+            <field name="groups" eval="[(4, ref('hr_crucianelli.group_sector_manager'))]"/>
+            <field name="domain_force">[('department_id', 'child_of', user.hr_sector_ids.ids)]</field>
+        </record>
+        <record id="hr_attendance_day_user_rule" model="ir.rule">
+            <field name="name">Control de fichadas: RR. HH. ve todos</field>
+            <field name="model_id" ref="model_hr_attendance_day"/>
+            <field name="groups" eval="[(4, ref('hr_attendance.group_hr_attendance_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Irregularidades (misma visibilidad que el día) -->
+        <record id="hr_attendance_day_line_company_rule" model="ir.rule">
+            <field name="name">Irregularidades de fichada: multiempresa</field>
+            <field name="model_id" ref="model_hr_attendance_day_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="hr_attendance_day_line_officer_rule" model="ir.rule">
+            <field name="name">Irregularidades de fichada: el responsable de asistencias ve a su equipo</field>
+            <field name="model_id" ref="model_hr_attendance_day_line"/>
+            <field name="groups" eval="[(4, ref('hr_attendance.group_hr_attendance_officer'))]"/>
+            <field name="domain_force">[('employee_id.attendance_manager_id', '=', user.id)]</field>
+        </record>
+        <record id="hr_attendance_day_line_sector_rule" model="ir.rule">
+            <field name="name">Irregularidades de fichada: sólo los sectores autorizados</field>
+            <field name="model_id" ref="model_hr_attendance_day_line"/>
+            <field name="groups" eval="[(4, ref('hr_crucianelli.group_sector_manager'))]"/>
+            <field name="domain_force">[('department_id', 'child_of', user.hr_sector_ids.ids)]</field>
+        </record>
+        <record id="hr_attendance_day_line_user_rule" model="ir.rule">
+            <field name="name">Irregularidades de fichada: RR. HH. ve todas</field>
+            <field name="model_id" ref="model_hr_attendance_day_line"/>
+            <field name="groups" eval="[(4, ref('hr_attendance.group_hr_attendance_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Fichadas crudas y relojes -->
+        <record id="hr_attendance_punch_company_rule" model="ir.rule">
+            <field name="name">Fichadas del reloj: multiempresa</field>
+            <field name="model_id" ref="model_hr_attendance_punch"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="hr_attendance_clock_company_rule" model="ir.rule">
+            <field name="name">Relojes de fichadas: multiempresa</field>
+            <field name="model_id" ref="model_hr_attendance_clock"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

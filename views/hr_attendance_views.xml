@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_attendance_view_form" model="ir.ui.view">
+        <field name="name">hr.attendance.form.hr_crucianelli_attendance</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <sheet position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not missing_check_in">
+                    El reloj no registró la <strong>entrada</strong>. Cargá la hora real de entrada.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not missing_check_out">
+                    El reloj no registró la <strong>salida</strong>. Cargá la hora real de salida.
+                </div>
+            </sheet>
+            <field name="check_out" position="after">
+                <field name="missing_check_in" invisible="1"/>
+                <field name="missing_check_out" invisible="1"/>
+                <field name="control_day_id" invisible="not control_day_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_attendance_tree" model="ir.ui.view">
+        <field name="name">hr.attendance.list.hr_crucianelli_attendance</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <field name="out_mode" position="after">
+                <field name="missing_check_in" optional="hide"/>
+                <field name="missing_check_out" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_filter" model="ir.ui.view">
+        <field name="name">hr.attendance.search.hr_crucianelli_attendance</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_filter"/>
+        <field name="arch" type="xml">
+            <field name="employee_id" position="after">
+                <filter name="missing_punch" string="Fichada faltante"
+                        domain="['|', ('missing_check_in', '=', True), ('missing_check_out', '=', True)]"/>
+            </field>
+        </field>
+    </record>
+</odoo>

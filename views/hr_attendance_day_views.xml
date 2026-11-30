@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_attendance_day_view_list" model="ir.ui.view">
+        <field name="name">hr.attendance.day.list</field>
+        <field name="model">hr.attendance.day</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0"
+                  decoration-warning="state == 'irregular'"
+                  decoration-muted="state == 'pending'"
+                  decoration-danger="justification == 'unjustified'">
+                <header>
+                    <button name="action_unjustify" type="object" string="No justificada"
+                            groups="hr_attendance.group_hr_attendance_user"/>
+                    <button name="action_reevaluate" type="object" string="Volver a evaluar"
+                            groups="hr_attendance.group_hr_attendance_user"/>
+                </header>
+                <field name="date"/>
+                <field name="legajo" optional="show"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="department_id" optional="show"/>
+                <field name="expected_start" widget="datetime" options="{'show_date': false}" optional="show"/>
+                <field name="first_check_in" optional="show"/>
+                <field name="expected_end" widget="datetime" options="{'show_date': false}" optional="show"/>
+                <field name="last_check_out" optional="show"/>
+                <field name="worked_hours" widget="float_time" sum="Total"/>
+                <field name="expected_hours" widget="float_time" optional="hide"/>
+                <field name="irregularity_summary"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'ok'"
+                       decoration-warning="state == 'irregular'"
+                       decoration-info="state == 'regularized'"/>
+                <field name="justification" optional="show"/>
+                <field name="reason_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_attendance_day_view_form" model="ir.ui.view">
+        <field name="name">hr.attendance.day.form</field>
+        <field name="model">hr.attendance.day</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_justify" type="object" string="Justificada" class="btn-primary"
+                            invisible="state != 'irregular'" groups="hr_attendance.group_hr_attendance_user"/>
+                    <button name="action_unjustify" type="object" string="No justificada"
+                            invisible="state != 'irregular'" groups="hr_attendance.group_hr_attendance_user"/>
+                    <button name="action_reset" type="object" string="Deshacer"
+                            invisible="state != 'regularized'" groups="hr_attendance.group_hr_attendance_user"/>
+                    <button name="action_reevaluate" type="object" string="Volver a evaluar"
+                            invisible="state == 'regularized'" groups="hr_attendance.group_hr_attendance_user"/>
+                    <field name="state" widget="statusbar" statusbar_visible="irregular,regularized"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Empleado">
+                            <field name="employee_id" readonly="1"/>
+                            <field name="legajo"/>
+                            <field name="department_id"/>
+                            <field name="date" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Turno y fichadas">
+                            <field name="expected_start"/>
+                            <field name="first_check_in"/>
+                            <field name="expected_end"/>
+                            <field name="last_check_out"/>
+                            <field name="expected_hours" widget="float_time"/>
+                            <field name="worked_hours" widget="float_time"/>
+                        </group>
+                    </group>
+                    <group string="Irregularidades" invisible="not line_ids">
+                        <field name="line_ids" nolabel="1" colspan="2">
+                            <list>
+                                <field name="type"/>
+                                <field name="minutes"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Regularización" invisible="state not in ('irregular', 'regularized')">
+                        <group>
+                            <field name="reason_id" options="{'no_create': True}" readonly="state == 'regularized'"/>
+                            <field name="justification" invisible="not justification"/>
+                        </group>
+                        <group>
+                            <field name="regularized_by" invisible="not regularized_by"/>
+                            <field name="regularized_date" invisible="not regularized_date"/>
+                        </group>
+                        <field name="note" colspan="2" placeholder="Observación de RR. HH."/>
+                    </group>
+                    <notebook>
+                        <page name="attendances" string="Asistencias">
+                            <p class="text-muted">
+                                Para corregir una fichada, abrí la asistencia y cargá la hora que falta:
+                                el día se vuelve a evaluar solo.
+                            </p>
+                            <field name="attendance_ids" readonly="1">
+                                <list decoration-danger="missing_check_in or missing_check_out">
+                                    <field name="check_in"/>
+                                    <field name="check_out"/>
+                                    <field name="worked_hours" widget="float_time"/>
+                                    <field name="in_mode"/>
+                                    <field name="out_mode"/>
+                                    <field name="missing_check_in"/>
+                                    <field name="missing_check_out"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_attendance_day_view_search" model="ir.ui.view">
+        <field name="name">hr.attendance.day.search</field>
+        <field name="model">hr.attendance.day</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="employee_id" string="Legajo" filter_domain="[('employee_id.legajo', '=', self)]"/>
+                <field name="department_id" operator="child_of"/>
+                <field name="reason_id"/>
+                <filter name="irregular" string="Irregulares" domain="[('state', '=', 'irregular')]"/>
+                <filter name="regularized" string="Regularizados" domain="[('state', '=', 'regularized')]"/>
+                <filter name="unjustified" string="No justificados" domain="[('justification', '=', 'unjustified')]"/>
+                <filter name="pending" string="En curso" domain="[('state', '=', 'pending')]"/>
+                <separator/>
+                <filter name="absence" string="Ausencias" domain="[('line_ids.type', '=', 'absence')]"/>
+                <filter name="late_in" string="Llegadas tarde" domain="[('line_ids.type', '=', 'late_in')]"/>
+                <filter name="early_out" string="Salidas anticipadas" domain="[('line_ids.type', '=', 'early_out')]"/>
+                <filter name="mid_exit" string="Salidas intermedias" domain="[('line_ids.type', '=', 'mid_exit')]"/>
+                <filter name="missing" string="Fichada faltante"
+                        domain="[('line_ids.type', 'in', ('missing_in', 'missing_out'))]"/>
+                <filter name="rest_day_work" string="Día no laborable" domain="[('line_ids.type', '=', 'rest_day_work')]"/>
+                <separator/>
+                <filter name="date" string="Fecha" date="date"/>
+                <group>
+                    <filter name="group_employee" string="Empleado" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_department" string="Sector" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_date" string="Fecha" context="{'group_by': 'date:day'}"/>
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="group_reason" string="Motivo" context="{'group_by': 'reason_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_attendance_day_action_irregular" model="ir.actions.act_window">
+        <field name="name">Irregularidades por regularizar</field>
+        <field name="res_model">hr.attendance.day</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_irregular': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No hay irregularidades por regularizar</p>
+        </field>
+    </record>
+
+    <record id="hr_attendance_day_action_all" model="ir.actions.act_window">
+        <field name="name">Control de fichadas</field>
+        <field name="res_model">hr.attendance.day</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Análisis de irregularidades -->
+    <record id="hr_attendance_day_line_view_list" model="ir.ui.view">
+        <field name="name">hr.attendance.day.line.list</field>
+        <field name="model">hr.attendance.day.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="type"/>
+                <field name="minutes" sum="Total"/>
+                <field name="day_state"/>
+                <field name="justification"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_attendance_day_line_view_pivot" model="ir.ui.view">
+        <field name="name">hr.attendance.day.line.pivot</field>
+        <field name="model">hr.attendance.day.line</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="department_id" type="row"/>
+                <field name="type" type="col"/>
+                <field name="minutes" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="hr_attendance_day_line_view_search" model="ir.ui.view">
+        <field name="name">hr.attendance.day.line.search</field>
+        <field name="model">hr.attendance.day.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id" operator="child_of"/>
+                <field name="type"/>
+                <filter name="unjustified" string="No justificadas" domain="[('justification', '=', 'unjustified')]"/>
+                <filter name="to_regularize" string="Por regularizar" domain="[('day_state', '=', 'irregular')]"/>
+                <separator/>
+                <filter name="date" string="Fecha" date="date"/>
+                <group>
+                    <filter name="group_employee" string="Empleado" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_department" string="Sector" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_type" string="Irregularidad" context="{'group_by': 'type'}"/>
+                    <filter name="group_month" string="Mes" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_attendance_day_line_action" model="ir.actions.act_window">
+        <field name="name">Análisis de irregularidades</field>
+        <field name="res_model">hr.attendance.day.line</field>
+        <field name="view_mode">pivot,list</field>
+    </record>
+
+    <!-- Motivos -->
+    <record id="hr_attendance_day_reason_view_list" model="ir.ui.view">
+        <field name="name">hr.attendance.day.reason.list</field>
+        <field name="model">hr.attendance.day.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_attendance_day_reason_action" model="ir.actions.act_window">
+        <field name="name">Motivos de justificación</field>
+        <field name="res_model">hr.attendance.day.reason</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_attendance_control" name="Control de fichadas"
+              parent="hr_attendance.menu_hr_attendance_root" sequence="7"
+              groups="hr_attendance.group_hr_attendance_officer"/>
+    <menuitem id="menu_attendance_control_irregular" name="Por regularizar"
+              parent="menu_attendance_control" action="hr_attendance_day_action_irregular" sequence="10"/>
+    <menuitem id="menu_attendance_control_all" name="Todos los días"
+              parent="menu_attendance_control" action="hr_attendance_day_action_all" sequence="20"/>
+    <menuitem id="menu_attendance_control_analysis" name="Análisis de irregularidades"
+              parent="menu_attendance_control" action="hr_attendance_day_line_action" sequence="30"/>
+    <menuitem id="menu_attendance_control_punches_attention" name="Fichadas por resolver"
+              parent="menu_attendance_control" action="hr_attendance_punch_action_attention" sequence="40"
+              groups="hr_attendance.group_hr_attendance_user"/>
+    <menuitem id="menu_attendance_control_punches" name="Fichadas del reloj"
+              parent="menu_attendance_control" action="hr_attendance_punch_action" sequence="50"
+              groups="hr_attendance.group_hr_attendance_user"/>
+
+    <menuitem id="menu_attendance_clock" name="Relojes de fichadas"
+              parent="hr_attendance.menu_hr_attendance_configuration" action="hr_attendance_clock_action" sequence="20"/>
+    <menuitem id="menu_attendance_day_reason" name="Motivos de justificación"
+              parent="hr_attendance.menu_hr_attendance_configuration" action="hr_attendance_day_reason_action" sequence="30"/>
+
+    <!-- Responsable de sector: ve el control de sus sectores desde Empleados. -->
+    <menuitem id="menu_attendance_control_sector" name="Control de fichadas"
+              parent="hr.menu_hr_root" action="hr_attendance_day_action_all" sequence="20"
+              groups="hr_crucianelli.group_sector_manager"/>
+</odoo>

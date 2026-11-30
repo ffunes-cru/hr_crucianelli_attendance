@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_attendance_day_sector_manager,hr.attendance.day responsable de sector,model_hr_attendance_day,hr_crucianelli.group_sector_manager,1,0,0,0
+access_hr_attendance_day_officer,hr.attendance.day responsable de asistencias,model_hr_attendance_day,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_hr_attendance_day_user,hr.attendance.day RR. HH.,model_hr_attendance_day,hr_attendance.group_hr_attendance_user,1,1,0,0
+access_hr_attendance_day_manager,hr.attendance.day administrador,model_hr_attendance_day,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_hr_attendance_day_line_sector_manager,hr.attendance.day.line responsable de sector,model_hr_attendance_day_line,hr_crucianelli.group_sector_manager,1,0,0,0
+access_hr_attendance_day_line_officer,hr.attendance.day.line responsable de asistencias,model_hr_attendance_day_line,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_hr_attendance_day_reason_user,hr.attendance.day.reason usuario interno,model_hr_attendance_day_reason,base.group_user,1,0,0,0
+access_hr_attendance_day_reason_manager,hr.attendance.day.reason administrador,model_hr_attendance_day_reason,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_hr_attendance_punch_user,hr.attendance.punch RR. HH.,model_hr_attendance_punch,hr_attendance.group_hr_attendance_user,1,0,0,0
+access_hr_attendance_clock_manager,hr.attendance.clock administrador de asistencias,model_hr_attendance_clock,hr_attendance.group_hr_attendance_manager,1,0,0,0
+access_hr_attendance_clock_system,hr.attendance.clock administrador del sistema,model_hr_attendance_clock,base.group_system,1,1,1,1

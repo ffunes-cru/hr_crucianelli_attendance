@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="reason_forgot_punch" model="hr.attendance.day.reason">
+        <field name="name">Olvido de fichada</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="reason_clock_failure" model="hr.attendance.day.reason">
+        <field name="name">Falla del reloj</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="reason_authorized" model="hr.attendance.day.reason">
+        <field name="name">Permiso autorizado por el responsable</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="reason_external_work" model="hr.attendance.day.reason">
+        <field name="name">Trabajo fuera de planta</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="reason_shift_change" model="hr.attendance.day.reason">
+        <field name="name">Cambio de turno acordado</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="reason_other" model="hr.attendance.day.reason">
+        <field name="name">Otro</field>
+        <field name="sequence">100</field>
+    </record>
+</odoo>
