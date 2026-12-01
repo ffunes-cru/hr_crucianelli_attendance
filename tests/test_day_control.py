@@ -90,13 +90,16 @@ class TestDayControl(AttendanceControlCase):
         exempt = self.env["hr.employee"].create({
             "name": "Exceptuado", "legajo": 300, "attendance_control_exempt": True,
             "resource_calendar_id": self.day_calendar.id})
-        self.env["hr.employee"].create({"name": "Sin legajo", "resource_calendar_id": self.day_calendar.id})
+        no_legajo = self.env["hr.employee"].create({
+            "name": "Sin legajo", "resource_calendar_id": self.day_calendar.id})
         self._work(1, (8, 0), (17, 0))
         created = self.Day._create_absences(today=local(2, 0).date())
         mine = created.filtered(lambda d: d.employee_id == self.employee)
         self.assertEqual(sorted(mine.mapped("date")), [local(0, 0).date(), local(2, 0).date()])
         self.assertEqual(self.codes(mine[0]), {"absence": 480})
-        self.assertEqual(set(created.employee_id.ids), {self.employee.id, self.night_employee.id})
+        # Sólo se miran los empleados del test: la base puede tener otros controlados.
+        ours = self.employee | self.night_employee | exempt | no_legajo
+        self.assertEqual(created.employee_id & ours, self.employee | self.night_employee)
         self.assertFalse(self.day_of(exempt, 0))
         # No se repiten al volver a correr.
         self.assertFalse(self.Day._create_absences(today=local(2, 0).date()))
