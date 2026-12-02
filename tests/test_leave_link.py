@@ -18,6 +18,9 @@ class TestLeaveLink(AttendanceControlCase):
         cls.company.attendance_control_start = local(0, 0).date()
         cls.sick = cls.env.ref("hr_crucianelli_holidays.leave_type_enfermedad")
         cls.special = cls.env.ref("hr_crucianelli_holidays.leave_type_licencia_especial")
+        # Con aprobación, para probar también el camino de la novedad pendiente; `sick` queda sin validación.
+        cls.special.leave_validation_type = "hr"
+        cls.sick.leave_validation_type = "no_validation"
         cls.unjustified = cls.env.ref("hr_crucianelli_holidays.leave_type_falta_injustificada")
         cls.Leave = cls.env["hr.leave"].with_context(leave_skip_date_check=True)
 
@@ -100,6 +103,12 @@ class TestLeaveLink(AttendanceControlCase):
         leave = self._leave(self.special)
         self.assertTrue(day.exists())
         leave.action_approve()
+        self.assertFalse(day.exists())
+
+    def test_novedad_sin_validacion_cierra_la_ausencia_al_cargarla(self):
+        day = self._absence()
+        leave = self._leave(self.sick)
+        self.assertEqual(leave.state, "validate")
         self.assertFalse(day.exists())
 
     def test_rechazar_la_novedad_devuelve_el_dia(self):
