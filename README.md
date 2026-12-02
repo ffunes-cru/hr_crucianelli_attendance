@@ -3,7 +3,8 @@
 Trae las fichadas del reloj (ticketera, base MSSQL) a **Asistencias** de Odoo 19 y controla cada día
 contra el turno esperado. Reemplaza al prototipo `rrhh_shift`.
 
-Depende de `hr_attendance` y de `hr_crucianelli` (usa su `legajo` y su rol *Responsable de sector*).
+Depende de `hr_attendance`, de `hr_crucianelli` (usa su `legajo` y su rol *Responsable de sector*) y de
+`hr_crucianelli_holidays` (las ausencias se regularizan con sus tipos de novedad).
 Como las fichadas terminan en `hr.attendance`, la liquidación (`payroll_arg_attendance`) las lee sin
 ningún puente.
 
@@ -37,10 +38,31 @@ ningún puente.
 
 Las horas extra no son una irregularidad: las calcula el motor de horas extras de Asistencias.
 
-RR. HH. regulariza cada día irregular como **justificada** (con un motivo) o **no justificada**. Los
-motivos son para lo que no es licencia (olvido de fichada, falla del reloj, permiso del responsable):
-una ausencia por enfermedad, vacaciones o estudio se carga como licencia, y entonces el día deja de
-tener turno esperado y la ausencia desaparece. Así el control de fichadas no guarda datos de salud.
+RR. HH. regulariza cada día irregular como **justificada** o **no justificada**.
+
+### Ausencias: se regularizan con una novedad
+
+Una ausencia de día completo queda respaldada por una novedad (`hr.leave`), para que el ausentismo y la
+liquidación la lean de un solo lugar. La **descripción** es obligatoria.
+
+| Caso | Qué pasa |
+|---|---|
+| La novedad ya estaba aprobada | El día no tiene turno esperado: la ausencia no aparece |
+| Se justifica la ausencia | Se elige la **calificación** (el tipo de novedad) y se crea la novedad aprobada |
+| Se marca no justificada | Se crea la novedad del tipo marcado como *Falta injustificada* |
+| Ya hay una novedad cargada sin aprobar | Se toma esa y se aprueba; no se crea otra |
+| La novedad se aprueba después | El día se reevalúa solo y la ausencia se cierra |
+| Se rechaza o borra la novedad | El día vuelve a irregular |
+| *Deshacer* en el día | Rechaza la novedad y el día vuelve a irregular |
+
+La novedad se crea con permisos del sistema: quien regulariza fichadas no necesita permisos de Ausencias.
+
+### El resto: con un motivo
+
+Llegada tarde, salidas y fichada faltante se justifican con un **motivo** (*Asistencias › Configuración ›
+Motivos de justificación*). Un permiso por horas aprobado acorta el turno esperado, así que esa tardanza
+no aparece. Cada motivo puede **contar como tardanza** (por ejemplo, el olvido de la tarjeta), y al
+justificar RR. HH. marca si ese tiempo **se paga**.
 
 Si después de regularizar alguien corrige una asistencia y las irregularidades cambian, la
 regularización se deshace y queda anotado en el historial del día.
@@ -74,6 +96,11 @@ regularización se deshace y queda anotado en el historial del día.
 - La fecha de ingreso no se mira: con el control de ausencias activo, cargarle el legajo a alguien
   antes de que empiece a trabajar le genera ausencias.
 - Los horarios flexibles no se controlan.
+- La novedad que se crea al regularizar cubre la fecha del día de control. En un **turno noche** no cubre
+  el tramo de la madrugada siguiente.
+- Las ausencias sólo se generan mirando 3 días hacia atrás: si se rechaza una novedad más vieja que eso y el
+  día no existía, la ausencia no se vuelve a crear sola.
+- La tolerancia de entrada y de salida es de cada horario y por defecto es 0.
 
 ## Tests
 
