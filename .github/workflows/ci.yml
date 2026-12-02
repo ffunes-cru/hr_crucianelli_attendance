@@ -1,0 +1,68 @@
+# Tests en cada push, en un runner de GitHub con las imágenes oficiales de Odoo 19 y PostgreSQL 16.
+#
+# El job se llama `tests`: el Odoo de RR. HH. de la planta se actualiza solo con los commits de la rama principal
+# que lo tienen en verde (rrhh-local/auto_actualizar.sh del repo de infra). No hay despliegue desde acá: GitHub
+# no llega a la red interna.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MODULO: hr_crucianelli_attendance
+  # Módulos que no son de Odoo y hacen falta para instalarlo: nombre, repo, rama y carpeta dentro del repo
+  # ("." si el repo es el módulo). Mismo formato que rrhh-local/modulos.conf del repo de infra.
+  DEPENDENCIAS: |
+    hr_holidays_natural_period https://github.com/OCA/hr-holidays.git 19.0 hr_holidays_natural_period
+    hr_crucianelli https://github.com/ffunes-cru/hr_crucianelli.git main .
+    hr_crucianelli_holidays https://github.com/ffunes-cru/hr_crucianelli_holidays.git main .
+  # Paquetes de Python que la imagen de Odoo no trae (external_dependencies del manifiesto)
+  PIP: 'pymssql==2.4.6'
+  DB_PORT: 5433
+  HTTP_PORT: 8079
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    # Una corrida normal tarda pocos minutos: con 20, un cuelgue de la red falla antes
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: addons/${{ env.MODULO }}
+          submodules: recursive
+
+      - name: Dependencias
+        run: |
+          while read -r modulo repo rama carpeta; do
+            [ -n "$modulo" ] || continue
+            git clone --quiet --depth 1 --branch "$rama" --recurse-submodules --shallow-submodules "$repo" "repos/$modulo"
+            cp -r "repos/$modulo/$carpeta" "addons/$modulo"
+            echo "$modulo: $(git -C "repos/$modulo" log -1 --format='%h %s')"
+          done <<< "$DEPENDENCIAS"
+
+      # Odoo y PostgreSQL con la red del runner (--network host), y por lo tanto con su DNS
+      - name: PostgreSQL
+        run: |
+          docker run -d --name db --network host -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD=odoo \
+            postgres:16 -p "$DB_PORT"
+          until docker exec db pg_isready -q -p "$DB_PORT"; do sleep 1; done
+
+      - name: Instalar el módulo y correr sus tests
+        run: |
+          docker run --rm --network host --user root -e MODULO -e PIP -e DB_PORT -e HTTP_PORT \
+            -v "$GITHUB_WORKSPACE/addons:/src:ro" --entrypoint bash odoo:19.0 -ec '
+              if [ -n "$PIP" ]; then
+                pip3 install --quiet --no-cache-dir --break-system-packages $PIP
+              fi
+              mkdir -p /ws && cp -r /src /ws/addons && chown -R odoo /ws
+              runuser -u odoo -- odoo --addons-path=/ws/addons \
+                --db_host=localhost --db_port="$DB_PORT" --db_user=odoo --db_password=odoo \
+                --http-port="$HTTP_PORT" -d ci -i "$MODULO" \
+                --test-tags="/$MODULO" --stop-after-init --log-level=test
+            '
