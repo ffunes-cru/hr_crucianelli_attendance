@@ -3,6 +3,7 @@
     <record id="reason_forgot_punch" model="hr.attendance.day.reason">
         <field name="name">Olvido de fichada</field>
         <field name="sequence">10</field>
+        <field name="counts_as_late" eval="True"/>
     </record>
     <record id="reason_clock_failure" model="hr.attendance.day.reason">
         <field name="name">Falla del reloj</field>

@@ -31,6 +31,8 @@
                        decoration-info="state == 'regularized'"/>
                 <field name="justification" optional="show"/>
                 <field name="reason_id" optional="show"/>
+                <field name="leave_id" optional="show"/>
+                <field name="is_paid" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
@@ -83,14 +85,21 @@
                     </group>
                     <group string="Regularización" invisible="state not in ('irregular', 'regularized')">
                         <group>
-                            <field name="reason_id" options="{'no_create': True}" readonly="state == 'regularized'"/>
+                            <field name="has_absence" invisible="1"/>
+                            <field name="leave_type_id" options="{'no_create': True, 'no_open': True}"
+                                   invisible="not has_absence" readonly="state == 'regularized'"/>
+                            <field name="leave_id" invisible="not leave_id"/>
+                            <field name="reason_id" options="{'no_create': True}"
+                                   invisible="has_absence" readonly="state == 'regularized'"/>
+                            <field name="is_paid" invisible="has_absence" readonly="state == 'regularized'"/>
                             <field name="justification" invisible="not justification"/>
                         </group>
                         <group>
                             <field name="regularized_by" invisible="not regularized_by"/>
                             <field name="regularized_date" invisible="not regularized_date"/>
                         </group>
-                        <field name="note" colspan="2" placeholder="Observación de RR. HH."/>
+                        <field name="note" colspan="2" readonly="state == 'regularized'"
+                               placeholder="Descripción de lo que pasó. Obligatoria para regularizar una ausencia."/>
                     </group>
                     <notebook>
                         <page name="attendances" string="Asistencias">
@@ -137,6 +146,7 @@
                 <filter name="mid_exit" string="Salidas intermedias" domain="[('line_ids.type', '=', 'mid_exit')]"/>
                 <filter name="missing" string="Fichada faltante"
                         domain="[('line_ids.type', 'in', ('missing_in', 'missing_out'))]"/>
+                <filter name="counts_as_late" string="Cuentan como tardanza" domain="[('counts_as_late', '=', True)]"/>
                 <filter name="rest_day_work" string="Día no laborable" domain="[('line_ids.type', '=', 'rest_day_work')]"/>
                 <separator/>
                 <filter name="date" string="Fecha" date="date"/>
@@ -232,6 +242,7 @@
             <list editable="bottom">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="counts_as_late"/>
                 <field name="active" widget="boolean_toggle"/>
             </list>
         </field>

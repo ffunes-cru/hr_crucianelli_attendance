@@ -11,12 +11,12 @@ class ResourceCalendar(models.Model):
 
     attendance_tolerance_in = fields.Integer(
         string="Tolerancia de entrada (min)",
-        default=5,
+        default=0,
         help="Minutos que se puede llegar después del inicio del turno sin que cuente como llegada tarde.",
     )
     attendance_tolerance_out = fields.Integer(
         string="Tolerancia de salida (min)",
-        default=5,
+        default=0,
         help="Minutos que se puede salir antes del fin del turno sin que cuente como salida anticipada. "
         "También es el mínimo para que una salida intermedia cuente.",
     )

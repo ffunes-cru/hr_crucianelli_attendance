@@ -33,6 +33,8 @@ class AttendanceControlCase(TransactionCase):
         cls.day_calendar = Calendar.create({
             "name": "Día 8 a 17",
             "tz": TZ,
+            "attendance_tolerance_in": 5,
+            "attendance_tolerance_out": 5,
             "attendance_ids": [
                 (0, 0, {"name": f"{period} {day}", "dayofweek": str(day), "hour_from": start,
                         "hour_to": stop, "day_period": period})
@@ -43,6 +45,8 @@ class AttendanceControlCase(TransactionCase):
         cls.night_calendar = Calendar.create({
             "name": "Noche 22 a 6",
             "tz": TZ,
+            "attendance_tolerance_in": 5,
+            "attendance_tolerance_out": 5,
             "attendance_ids": [
                 (0, 0, vals)
                 for day in range(5)
