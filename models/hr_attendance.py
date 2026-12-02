@@ -69,9 +69,11 @@ class HrAttendance(models.Model):
         for attendance in self:
             attendance.with_context(attendance_clock=True).write({
                 "check_out": attendance.check_in + TECHNICAL_DURATION,
-                "out_mode": "technical",
                 "missing_check_out": True,
             })
+            # En una escritura aparte: Odoo pasa a "manual" la salida técnica de toda asistencia a la que se le
+            # escribe check_out, así que el modo se marca después.
+            attendance.write({"out_mode": "technical"})
 
     def _control_refresh(self):
         """Ubica cada asistencia en su día de control y evalúa los días afectados.
