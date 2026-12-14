@@ -8,6 +8,8 @@ name: CI
 on:
   push:
     branches: ['**']
+  # Los PR desde un fork no hacen push acá: sin esto no se testean
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -28,6 +30,8 @@ env:
 
 jobs:
   tests:
+    # Un PR de una rama de este repo ya se testea por el push; por PR solo los que vienen de un fork
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     # Una corrida normal tarda pocos minutos: con 20, un cuelgue de la red falla antes
     timeout-minutes: 20
