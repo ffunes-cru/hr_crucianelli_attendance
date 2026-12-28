@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_attendance_event_report_pivot" model="ir.ui.view">
+        <field name="name">hr.attendance.event.report.pivot</field>
+        <field name="model">hr.attendance.event.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Veces por persona" display_quantity="1">
+                <field name="employee_id" type="row"/>
+                <field name="kind" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="hr_attendance_event_report_list" model="ir.ui.view">
+        <field name="name">hr.attendance.event.report.list</field>
+        <field name="model">hr.attendance.event.report</field>
+        <field name="arch" type="xml">
+            <list action="action_open_origin" type="object">
+                <field name="date"/>
+                <field name="date_to" optional="show"/>
+                <field name="legajo"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="kind" widget="badge" decoration-warning="kind == 'missed_punch'"
+                       decoration-info="kind == 'leave'"/>
+                <field name="leave_type_id"/>
+                <field name="days" sum="Días"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="hr_attendance_event_report_search" model="ir.ui.view">
+        <field name="name">hr.attendance.event.report.search</field>
+        <field name="model">hr.attendance.event.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="legajo"/>
+                <field name="department_id" operator="child_of"/>
+                <field name="leave_type_id"/>
+                <filter name="missed_punch" string="No fichó" domain="[('kind', '=', 'missed_punch')]"/>
+                <filter name="late" string="Llegada tarde" domain="[('kind', '=', 'late')]"/>
+                <filter name="leave" string="Novedades" domain="[('kind', '=', 'leave')]"/>
+                <separator/>
+                <filter name="date" string="Fecha" date="date"/>
+                <group>
+                    <filter name="group_employee" string="Persona" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_department" string="Sector" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_kind" string="Qué pasó" context="{'group_by': 'kind'}"/>
+                    <filter name="group_leave_type" string="Tipo de novedad" context="{'group_by': 'leave_type_id'}"/>
+                    <filter name="group_month" string="Mes" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="hr_attendance_event_report_action" model="ir.actions.act_window">
+        <field name="name">Novedades y fichadas</field>
+        <field name="res_model">hr.attendance.event.report</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No hay nada registrado en ese período</p>
+        </field>
+    </record>
+
+    <record id="hr_attendance_event_wizard_form" model="ir.ui.view">
+        <field name="name">hr.attendance.event.wizard.form</field>
+        <field name="model">hr.attendance.event.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Novedades y fichadas">
+                <group>
+                    <field name="date_from" string="Período" widget="daterange"
+                           options="{'end_date_field': 'date_to'}"/>
+                    <field name="date_to" invisible="1"/>
+                    <field name="department_ids" widget="many2many_tags" options="{'no_create': True}"
+                           placeholder="Todos los sectores"/>
+                </group>
+                <footer>
+                    <button name="action_open" type="object" string="Ver" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="hr_attendance_event_wizard_action" model="ir.actions.act_window">
+        <field name="name">Novedades y fichadas</field>
+        <field name="res_model">hr.attendance.event.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

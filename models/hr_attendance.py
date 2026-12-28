@@ -26,13 +26,19 @@ class HrAttendance(models.Model):
         string="Falta la salida", readonly=True, tracking=True, copy=False,
         help="El reloj registró la entrada pero no la salida. Al cargar la hora de salida se desmarca.",
     )
+    missed_punch = fields.Boolean(
+        string="No fichó", tracking=True, copy=False,
+        help="La persona vino y no registró la entrada, la salida o ninguna. Se marca solo cuando al reloj le falta "
+        "una fichada, y queda marcado al corregir la hora. Desmarcalo si no fue la persona (por ejemplo, una falla "
+        "del reloj).",
+    )
     control_day_id = fields.Many2one(
         "hr.attendance.day", string="Día de control", readonly=True, index=True, ondelete="set null", copy=False)
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Asigna el día de control y lo evalúa."""
-        attendances = super().create(vals_list)
+        """Asigna el día de control y lo evalúa. Una fichada faltante queda anotada en «No fichó»."""
+        attendances = super().create([self._with_missed_punch(vals) for vals in vals_list])
         attendances._control_refresh()
         return attendances
 
@@ -47,7 +53,7 @@ class HrAttendance(models.Model):
             if "check_out" in vals:
                 fixed_out = self.filtered("missing_check_out")
         previous_days = self.sudo().control_day_id if times_changed else self.env["hr.attendance.day"]
-        result = super().write(vals)
+        result = super().write(self._with_missed_punch(vals))
         if fixed_in:
             super(HrAttendance, fixed_in).write({"missing_check_in": False, "in_mode": "manual"})
         if fixed_out:
@@ -56,6 +62,17 @@ class HrAttendance(models.Model):
             self._control_refresh()
             (previous_days - self.sudo().control_day_id)._evaluate()
         return result
+
+    @api.model
+    def _with_missed_punch(self, vals):
+        """Suma la marca «No fichó» a los valores que avisan una fichada faltante.
+
+        @param vals Valores de una asistencia.
+        @return Los valores, con la marca si corresponde.
+        """
+        if vals.get("missing_check_in") or vals.get("missing_check_out"):
+            return dict(vals, missed_punch=True)
+        return vals
 
     def unlink(self):
         """Reevalúa el día que se queda sin la asistencia."""

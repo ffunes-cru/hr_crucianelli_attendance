@@ -10,3 +10,6 @@ access_hr_attendance_day_reason_manager,hr.attendance.day.reason administrador,m
 access_hr_attendance_punch_user,hr.attendance.punch RR. HH.,model_hr_attendance_punch,hr_attendance.group_hr_attendance_user,1,0,0,0
 access_hr_attendance_clock_manager,hr.attendance.clock administrador de asistencias,model_hr_attendance_clock,hr_attendance.group_hr_attendance_manager,1,0,0,0
 access_hr_attendance_clock_system,hr.attendance.clock administrador del sistema,model_hr_attendance_clock,base.group_system,1,1,1,1
+access_hr_attendance_event_report_attendance,hr.attendance.event.report asistencias,model_hr_attendance_event_report,hr_attendance.group_hr_attendance_user,1,0,0,0
+access_hr_attendance_event_report_holidays,hr.attendance.event.report ausencias,model_hr_attendance_event_report,hr_holidays.group_hr_holidays_user,1,0,0,0
+access_hr_attendance_event_wizard_user,hr.attendance.event.wizard RR. HH.,model_hr_attendance_event_wizard,hr_attendance.group_hr_attendance_user,1,1,1,1

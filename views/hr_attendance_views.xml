@@ -16,6 +16,7 @@
             <field name="check_out" position="after">
                 <field name="missing_check_in" invisible="1"/>
                 <field name="missing_check_out" invisible="1"/>
+                <field name="missed_punch"/>
                 <field name="control_day_id" invisible="not control_day_id"/>
             </field>
         </field>
@@ -29,6 +30,7 @@
             <field name="out_mode" position="after">
                 <field name="missing_check_in" optional="hide"/>
                 <field name="missing_check_out" optional="hide"/>
+                <field name="missed_punch" optional="show"/>
             </field>
         </field>
     </record>
@@ -41,6 +43,7 @@
             <field name="employee_id" position="after">
                 <filter name="missing_punch" string="Fichada faltante"
                         domain="['|', ('missing_check_in', '=', True), ('missing_check_out', '=', True)]"/>
+                <filter name="missed_punch" string="No fichó" domain="[('missed_punch', '=', True)]"/>
             </field>
         </field>
     </record>
