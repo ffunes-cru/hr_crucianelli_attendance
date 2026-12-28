@@ -67,6 +67,21 @@ justificar RR. HH. marca si ese tiempo **se paga**.
 Si después de regularizar alguien corrige una asistencia y las irregularidades cambian, la
 regularización se deshace y queda anotado en el historial del día.
 
+## «No fichó» y la consulta por persona
+
+Cuando al reloj le falta una fichada, la asistencia queda marcada **No fichó**, y la marca **sigue** después de cargar
+la hora real. RR. HH. la puede poner o sacar a mano en la asistencia:
+
+- La persona vino y no fichó nada (o el reloj todavía no está conectado): cargar la asistencia con sus horas y marcar
+  *No fichó*. Si el día figuraba como ausencia, la ausencia se va sola.
+- Fue una falla del reloj: desmarcarla, para que no se le cuente.
+
+*Asistencias › Control de fichadas › **Novedades y fichadas*** pide un período (propone el mes en curso) y muestra
+**cuántas veces** no fichó, llegó tarde o tuvo una novedad aprobada cada persona. «No fichó» cuenta días: si faltaron
+la entrada y la salida del mismo día es una vez. Una novedad entra si toca el período, aunque haya empezado antes. En
+la vista de lista, cada fila abre su asistencia o su novedad. Que las repeticiones sean una tardanza o una sanción lo
+decide RR. HH.: Odoo solo las cuenta.
+
 ## Puesta en marcha
 
 1. Instalar `pymssql` en el servidor de Odoo (`pip install pymssql`).
@@ -84,7 +99,7 @@ regularización se deshace y queda anotado en el historial del día.
 | Rol | Acceso |
 |---|---|
 | Asistencias: Administrador | Todo; configura motivos; ve los relojes |
-| Asistencias: Usuario (RR. HH.) | Todos los días de control, regulariza; ve las fichadas crudas |
+| Asistencias: Usuario (RR. HH.) | Todos los días de control, regulariza; ve las fichadas crudas y la consulta. Las novedades de la consulta piden además *Ausencias: Encargado* (gestionar todas las solicitudes) |
 | Asistencias: Responsable | Días de control de su equipo, sólo lectura |
 | Gestión de Personas: Responsable de sector | Días de control de sus sectores autorizados, sólo lectura |
 | Administrador del sistema | Crea y edita relojes y su contraseña |

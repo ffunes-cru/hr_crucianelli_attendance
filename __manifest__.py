@@ -1,6 +1,6 @@
 {
     "name": "Gestión de Personas Crucianelli: Control de fichadas",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Human Resources/Attendances",
     "summary": "Fichadas del reloj (MSSQL) a Asistencias, y control diario de irregularidades",
     "author": "Franco Funes",
@@ -25,6 +25,7 @@
         "views/hr_employee_views.xml",
         "views/resource_calendar_views.xml",
         "views/res_config_settings_views.xml",
+        "views/hr_attendance_event_views.xml",
         "views/menus.xml",
     ],
     "application": False,
